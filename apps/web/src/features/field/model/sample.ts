@@ -124,3 +124,22 @@ export function duration(kind: 'first' | 'later' | 'explore', motion: boolean) {
 export function nextAnimation(previous: { id: number } | undefined, ms: number) {
   return ms ? { ms, id: (previous?.id ?? 0) + 1 } : undefined
 }
+
+export function navigation(subjects: Subject[], thought: string, manual: Subject[], query: string) {
+  const connected = subjects.filter(s => match(thought, s).length || manual.includes(s))
+  const visible = search(query, subjects)
+  const links = visible.filter(s => connected.includes(s))
+  const ordered = [...links, ...visible.filter(s => !connected.includes(s))]
+  return { ordered, links }
+}
+
+export function subjectLabel(subject: Subject, links: Subject[]) {
+  return [subject.title, subject.domain, links.includes(subject) ? 'Connected' : 'Not connected'].join(', ')
+}
+
+export function arrowTarget(subjects: Subject[], current: Subject, key: string) {
+  const index = subjects.indexOf(current)
+  if (index < 0) return
+  if (key === 'ArrowRight' || key === 'ArrowDown') return subjects[(index + 1) % subjects.length]
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return subjects[(index + subjects.length - 1) % subjects.length]
+}
