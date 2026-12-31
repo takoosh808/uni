@@ -1,0 +1,76 @@
+{
+  "node": "v24.24.0",
+  "sqlite": "3.54.1",
+  "graphology": "0.26.0",
+  "platform": "win32",
+  "arch": "x64",
+  "runs": [
+    {
+      "size": 1000,
+      "edges": 4000,
+      "queries": 200,
+      "hiddenRoots": 33,
+      "returnedIds": 2033,
+      "sqlite": {
+        "p50Ms": 0.0601,
+        "p95Ms": 0.0988
+      },
+      "graphology": {
+        "p50Ms": 0.0151,
+        "p95Ms": 0.0325
+      }
+    },
+    {
+      "size": 10000,
+      "edges": 40000,
+      "queries": 200,
+      "hiddenRoots": 29,
+      "returnedIds": 1984,
+      "sqlite": {
+        "p50Ms": 0.0674,
+        "p95Ms": 0.1063
+      },
+      "graphology": {
+        "p50Ms": 0.0286,
+        "p95Ms": 0.0464
+      }
+    },
+    {
+      "size": 100000,
+      "edges": 400000,
+      "queries": 200,
+      "hiddenRoots": 29,
+      "returnedIds": 2006,
+      "sqlite": {
+        "p50Ms": 0.0867,
+        "p95Ms": 0.1102
+      },
+      "graphology": {
+        "p50Ms": 0.0411,
+        "p95Ms": 0.0605
+      }
+    }
+  ],
+  "correctness": {
+    "sqlite": {
+      "convergenceAndCycle": [
+        -4
+      ],
+      "hiddenRoot": [],
+      "visibleControl": [
+        -4,
+        -1
+      ]
+    },
+    "graphology": {
+      "convergenceAndCycle": [
+        -4
+      ],
+      "hiddenRoot": [],
+      "visibleControl": [
+        -4,
+        -1
+      ]
+    }
+  }
+}

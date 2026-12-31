@@ -1,0 +1,87 @@
+[
+  {
+    "first": 1,
+    "last": 12,
+    "path": "prd/01-vision.md"
+  },
+  {
+    "first": 13,
+    "last": 28,
+    "path": "prd/02-thoughts.md"
+  },
+  {
+    "first": 29,
+    "last": 47,
+    "path": "prd/03-graph.md"
+  },
+  {
+    "first": 48,
+    "last": 63,
+    "path": "prd/04-discovery.md"
+  },
+  {
+    "first": 64,
+    "last": 90,
+    "path": "prd/05-social.md"
+  },
+  {
+    "first": 91,
+    "last": 113,
+    "path": "prd/06-spaces.md"
+  },
+  {
+    "first": 114,
+    "last": 136,
+    "path": "prd/07-trust.md"
+  },
+  {
+    "first": 137,
+    "last": 153,
+    "path": "prd/08-design.md"
+  },
+  {
+    "first": 154,
+    "last": 171,
+    "path": "prd/09-recaps.md"
+  },
+  {
+    "first": 172,
+    "last": 190,
+    "path": "prd/10-business.md"
+  },
+  {
+    "first": 191,
+    "last": 208,
+    "path": "prd/11-population.md"
+  },
+  {
+    "first": 209,
+    "last": 217,
+    "path": "prd/12-research.md"
+  },
+  {
+    "first": 218,
+    "last": 239,
+    "path": "prd/13-content.md"
+  },
+  {
+    "first": 240,
+    "last": 269,
+    "path": "prd/14-architecture.md"
+  },
+  {
+    "first": 270,
+    "last": 299,
+    "path": "prd/15-service.md"
+  },
+  {
+    "first": 300,
+    "last": 310,
+    "path": "prd/16-mvp.md"
+  },
+  {
+    "first": 311,
+    "last": 328,
+    "path": "prd/17-operations.md"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "graphology": "^0.26.0",
+    "graphology-communities-louvain": "^2.0.2",
+    "leiden-ts": "0.1.0"
+  }
+}

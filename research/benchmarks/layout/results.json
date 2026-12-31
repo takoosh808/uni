@@ -1,0 +1,202 @@
+{
+  "node": "v24.24.0",
+  "summary": {
+    "incremental": {
+      "movementMedian": 0.26467395964529433,
+      "movementP95": 0.7032760356945766,
+      "newParentDistanceMedian": 0.8094020069540213,
+      "newParentDistanceP95": 0.9631321355717448,
+      "parentTop5": 24,
+      "totalNew": 24,
+      "closePairs": 0,
+      "newClosePairs": 0
+    },
+    "fresh": {
+      "movementMedian": 1.414343776155562,
+      "movementP95": 3.9121053957317056,
+      "newParentDistanceMedian": 0.9223037679047026,
+      "newParentDistanceP95": 1.195007523282299,
+      "parentTop5": 21,
+      "totalNew": 24,
+      "closePairs": 0,
+      "newClosePairs": 0
+    },
+    "hierarchical": {
+      "movementMedian": 1.4855627054164147,
+      "movementP95": 3.7139067635410368,
+      "newParentDistanceMedian": 0.9284766908852592,
+      "newParentDistanceP95": 1.8312422766696022,
+      "parentTop5": 20,
+      "totalNew": 24,
+      "closePairs": 0,
+      "newClosePairs": 0
+    }
+  },
+  "runs": [
+    {
+      "seed": 11,
+      "incremental": {
+        "movementMedian": 0.26467395964529433,
+        "movementP95": 0.6072771934905051,
+        "newParentDistanceMedian": 0.8508227502263344,
+        "newParentDistanceP95": 0.9631321355717448,
+        "parentTop5": 24,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      },
+      "fresh": {
+        "movementMedian": 1.2679028236132335,
+        "movementP95": 3.6397674291703788,
+        "newParentDistanceMedian": 0.8919280272203437,
+        "newParentDistanceP95": 1.2713011195736712,
+        "parentTop5": 23,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      },
+      "hierarchical": {
+        "movementMedian": 1.4855627054164147,
+        "movementP95": 3.7139067635410368,
+        "newParentDistanceMedian": 0.9468641529479986,
+        "newParentDistanceP95": 2.0347201790164045,
+        "parentTop5": 18,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      }
+    },
+    {
+      "seed": 23,
+      "incremental": {
+        "movementMedian": 0.2609020756292578,
+        "movementP95": 0.7237233841838493,
+        "newParentDistanceMedian": 0.8336939045951449,
+        "newParentDistanceP95": 0.9639626026261227,
+        "parentTop5": 24,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      },
+      "fresh": {
+        "movementMedian": 2.040856497906937,
+        "movementP95": 5.231885194026101,
+        "newParentDistanceMedian": 0.9804826615282445,
+        "newParentDistanceP95": 1.4511359476596115,
+        "parentTop5": 18,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      },
+      "hierarchical": {
+        "movementMedian": 0.7427813527082073,
+        "movementP95": 4.0852974398951405,
+        "newParentDistanceMedian": 0.9284766908852592,
+        "newParentDistanceP95": 1.7518463166731775,
+        "parentTop5": 20,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      }
+    },
+    {
+      "seed": 47,
+      "incremental": {
+        "movementMedian": 0.2881942891364624,
+        "movementP95": 0.7662909347806559,
+        "newParentDistanceMedian": 0.7878849898846201,
+        "newParentDistanceP95": 1.1067587669077243,
+        "parentTop5": 24,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      },
+      "fresh": {
+        "movementMedian": 2.110403433674527,
+        "movementP95": 4.0842873553086765,
+        "newParentDistanceMedian": 0.9869713234680468,
+        "newParentDistanceP95": 1.195007523282299,
+        "parentTop5": 21,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      },
+      "hierarchical": {
+        "movementMedian": 1.1141720290623112,
+        "movementP95": 2.2283440581246223,
+        "newParentDistanceMedian": 0.9284766908852592,
+        "newParentDistanceP95": 13.633835319426497,
+        "parentTop5": 21,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      }
+    },
+    {
+      "seed": 73,
+      "incremental": {
+        "movementMedian": 0.291707553996202,
+        "movementP95": 0.6599333023028296,
+        "newParentDistanceMedian": 0.8023595830110435,
+        "newParentDistanceP95": 0.9435720335781924,
+        "parentTop5": 24,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      },
+      "fresh": {
+        "movementMedian": 1.414343776155562,
+        "movementP95": 3.8205313396567595,
+        "newParentDistanceMedian": 0.9223037679047026,
+        "newParentDistanceP95": 1.1937616562637217,
+        "parentTop5": 20,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      },
+      "hierarchical": {
+        "movementMedian": 1.4855627054164147,
+        "movementP95": 2.5997347344787256,
+        "newParentDistanceMedian": 0.9284766908852592,
+        "newParentDistanceP95": 1.0827805840074192,
+        "parentTop5": 22,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      }
+    },
+    {
+      "seed": 101,
+      "incremental": {
+        "movementMedian": 0.2362004973676639,
+        "movementP95": 0.7032760356945766,
+        "newParentDistanceMedian": 0.8094020069540213,
+        "newParentDistanceP95": 0.8919429498098252,
+        "parentTop5": 24,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      },
+      "fresh": {
+        "movementMedian": 1.4078594607692587,
+        "movementP95": 3.9121053957317056,
+        "newParentDistanceMedian": 0.8688622225171632,
+        "newParentDistanceP95": 1.1426841272146362,
+        "parentTop5": 21,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      },
+      "hierarchical": {
+        "movementMedian": 1.8569533817705184,
+        "movementP95": 3.7139067635410368,
+        "newParentDistanceMedian": 0.9284766908852592,
+        "newParentDistanceP95": 1.8312422766696022,
+        "parentTop5": 19,
+        "totalNew": 24,
+        "closePairs": 0,
+        "newClosePairs": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "uni",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "build": "pnpm typecheck && pnpm --filter @uni/web build",
+    "typecheck": "tsc -p apps/web",
+    "lint": "eslint . --max-warnings 0",
+    "boundaries": "node tooling/check-imports.mjs",
+    "test": "node --test tooling/*.test.mjs",
+    "check": "pnpm build && pnpm lint && pnpm boundaries && pnpm test && node tooling/check-docs.mjs"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "eslint-plugin-jsx-a11y": "6.10.2",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0"
+  }
+}

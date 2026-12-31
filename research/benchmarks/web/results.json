@@ -1,0 +1,81 @@
+{
+  "node": "v24.24.0",
+  "platform": "win32",
+  "versions": {
+    "next": "16.5.3",
+    "vite": "8.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "playwright-core": "1.66.1"
+  },
+  "browser": "Edge 159.0.4402.78",
+  "method": "One clean production build each. Next Pages Router webpack next server and Vite static dist. Identical client component, separate local API, 20 synthetic thoughts. One warmup then six alternating new contexts per app. No network shaping. DOM insertion timing excludes paint. Static JS includes all output chunks. Gzip per file. No field data.",
+  "checks": "Every page required HTTP 200, all titles, first and last linked outputs after selection, one API call, no page errors.",
+  "calls": 14,
+  "stats": {
+    "next": {
+      "buildMs": 13763,
+      "staticJsFiles": 11,
+      "staticJsBytes": 479959,
+      "staticJsGzipBytes": 155632,
+      "samples": [
+        {
+          "outputDomMs": 199,
+          "jsDecodedBytes": 356955
+        },
+        {
+          "outputDomMs": 189,
+          "jsDecodedBytes": 356955
+        },
+        {
+          "outputDomMs": 190,
+          "jsDecodedBytes": 356955
+        },
+        {
+          "outputDomMs": 190,
+          "jsDecodedBytes": 356955
+        },
+        {
+          "outputDomMs": 181,
+          "jsDecodedBytes": 356955
+        },
+        {
+          "outputDomMs": 175,
+          "jsDecodedBytes": 356955
+        }
+      ]
+    },
+    "vite": {
+      "buildMs": 701,
+      "staticJsFiles": 1,
+      "staticJsBytes": 219168,
+      "staticJsGzipBytes": 68062,
+      "samples": [
+        {
+          "outputDomMs": 140,
+          "jsDecodedBytes": 219168
+        },
+        {
+          "outputDomMs": 138,
+          "jsDecodedBytes": 219168
+        },
+        {
+          "outputDomMs": 142,
+          "jsDecodedBytes": 219168
+        },
+        {
+          "outputDomMs": 141,
+          "jsDecodedBytes": 219168
+        },
+        {
+          "outputDomMs": 132,
+          "jsDecodedBytes": 219168
+        },
+        {
+          "outputDomMs": 141,
+          "jsDecodedBytes": 219168
+        }
+      ]
+    }
+  }
+}

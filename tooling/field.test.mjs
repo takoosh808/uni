@@ -1,0 +1,81 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { duration, examples, match, nextAnimation, sample, search, subjects } from '../apps/web/src/features/field/model/sample.ts'
+
+import { fitHeading, graphHeight } from '../apps/web/src/features/field/model/layout.ts'
+
+function connected(text) {
+  return subjects.filter(subject => match(text, subject).length).map(subject => subject.title)
+}
+
+test('sample graph explains every edge with a shared term', () => {
+  assert.deepEqual(connected(sample), subjects.map(subject => subject.title))
+  assert.deepEqual(connected('AI! ai, work.'), ['AI', 'Productivity', 'Workweeks'])
+  assert.deepEqual(connected('quartz, paid overtime'), [])
+  assert.deepEqual(connected('AI helps me relax'), ['AI', 'Leisure'])
+  assert.deepEqual(connected('Unwinding with open-source software'), ['Open source', 'Leisure'])
+  assert.deepEqual(connected('open a source file'), [])
+  assert.deepEqual(connected('open. Source unknown'), [])
+  assert.deepEqual(connected('Artificial intelligence and relaxation'), ['AI', 'Leisure'])
+  assert.deepEqual(connected('Machine learning'), ['AI'])
+  assert.deepEqual(connected('free software'), ['Open source'])
+  assert.deepEqual(connected(''), [])
+})
+
+test('search includes subject, domain, author and thought text', () => {
+  for (const query of ['LEISURE', 'philosophy', 'Mira Chen', 'nothing with it']) {
+    assert.deepEqual(search(query).map(s => s.title), ['Leisure'])
+  }
+  assert.deepEqual(search('quartz'), [])
+})
+
+test('motion preference applies to every bloom', () => {
+  const kinds = ['first', 'later', 'explore']
+  assert.deepEqual(kinds.map(kind => duration(kind, true)), [5000, 1500, 450])
+  assert.deepEqual(kinds.map(kind => duration(kind, false)), [0, 0, 0])
+})
+
+test('consecutive submissions restart active animations even at the same duration', () => {
+  const first = nextAnimation(undefined, 5000)
+  const later = nextAnimation(first, 1500)
+  const repeat = nextAnimation(later, 1500)
+  assert.notEqual(first.id, later.id)
+  assert.notEqual(later.id, repeat.id)
+  assert.equal(repeat.ms, 1500)
+  assert.equal(nextAnimation(repeat, 0), undefined)
+})
+
+test('heading uses the largest fitting size and keeps a readable floor', () => {
+  assert.equal(fitHeading(390, size => size * 5), 28)
+  assert.equal(fitHeading(800, size => size * 8), 23)
+  assert.equal(fitHeading(320, size => size * 30), 18)
+  assert.equal(fitHeading(1800, size => size * 2), 66)
+})
+
+test('graph clears every subject even for tall thoughts', () => {
+  for (const height of [110, 235, 650, 1250]) {
+    const graph = graphHeight(height)
+    for (const { y, title } of subjects) {
+      const clearance = graph * Math.abs(y - 50) / 100 - height / 2
+      assert.ok(clearance >= (y < 50 ? 51 : 31), title)
+    }
+  }
+})
+
+test('each example has six distinct searchable connections with evidence', () => {
+  assert.equal(new Set(examples.map(e => e.label)).size, 6)
+  assert.equal(examples[0].thought, sample)
+  const thoughts = new Set()
+  for (const example of examples) {
+    const group = example.subjects
+    assert.equal(group.length, 6)
+    assert.equal(new Set(group.map(s => s.title)).size, 6)
+    for (const subject of group) {
+      assert.ok(match(example.thought, subject).length, subject.title)
+      assert.ok(subject.author && subject.domain && subject.thought)
+      assert.deepEqual(search(subject.thought, group), [subject])
+      thoughts.add(subject.thought)
+    }
+  }
+  assert.equal(thoughts.size, 36)
+})
