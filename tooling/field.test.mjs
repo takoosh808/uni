@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { duration, examples, match, nextAnimation, sample, search, subjects } from '../apps/web/src/features/field/model/sample.ts'
+import { arrowTarget, navigation, subjectLabel, duration, examples, match, nextAnimation, sample, search, subjects } from '../apps/web/src/features/field/model/sample.ts'
 
 import { fitHeading, graphHeight } from '../apps/web/src/features/field/model/layout.ts'
 
@@ -78,4 +78,39 @@ test('each example has six distinct searchable connections with evidence', () =>
     }
   }
   assert.equal(thoughts.size, 36)
+})
+
+test('navigation keeps connected subjects first and filters subjects and links together', () => {
+  for (const example of examples) {
+    const group = example.subjects
+    const all = navigation(group, example.thought, [], '')
+    assert.deepEqual(all, { ordered: group, links: group })
+    const manual = group.at(-1)
+    const partial = navigation(group, '', [manual], '')
+    assert.deepEqual(partial.ordered, [manual, ...group.slice(0, -1)])
+    assert.deepEqual(partial.links, [manual])
+    assert.deepEqual(navigation(group, '', [manual], manual.thought), { ordered: [manual], links: [manual] })
+    assert.deepEqual(navigation(group, '', [manual], group[0].thought), { ordered: [group[0]], links: [] })
+    assert.deepEqual(navigation(group, example.thought, [], 'zzzzzz'), { ordered: [], links: [] })
+  }
+  const { ordered, links } = navigation(subjects, 'AI helps me relax', [], '')
+  assert.deepEqual(links.map(s => s.title), ['AI', 'Leisure'])
+  assert.deepEqual(ordered.slice(0, 2), links)
+  assert.match(subjectLabel(ordered[0], links), /, Connected$/)
+  assert.match(subjectLabel(ordered[2], links), /, Not connected$/)
+})
+
+test('graph arrows wrap in visible order and leave other keys alone', () => {
+  const [first, last] = subjects
+  const visible = [first, subjects[2], last]
+  for (const key of ['ArrowRight', 'ArrowDown']) {
+    assert.equal(arrowTarget(visible, last, key), first)
+    assert.equal(arrowTarget(visible, first, key), subjects[2])
+  }
+  for (const key of ['ArrowLeft', 'ArrowUp']) {
+    assert.equal(arrowTarget(visible, first, key), last)
+  }
+  assert.equal(arrowTarget([first], first, 'ArrowDown'), first)
+  assert.equal(arrowTarget([], first, 'ArrowDown'), undefined)
+  assert.equal(arrowTarget(visible, first, 'Tab'), undefined)
 })

@@ -1,13 +1,12 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { fitHeading, graphHeight } from '../model/layout'
-import type { Subject, nextAnimation } from '../model/sample'
+import { arrowTarget, subjectLabel, type Subject, type nextAnimation } from '../model/sample'
 
 interface GraphProps {
   children: ReactNode
   subjects: Subject[]
   links: Subject[]
   selected: Subject | undefined
-  visible: Subject[]
   inspect: (subject: Subject) => void
   thought: string
   personal: boolean
@@ -25,7 +24,7 @@ function branch({ x, y }: Subject, { clearance, w, h }: Geometry) {
   return `M${point(50, edge)} C${point(50, bend)} ${point(x, bend)} ${point(x, y)}`
 }
 
-export function Graph({ children, subjects, links, selected, visible, inspect,
+export function Graph({ children, subjects, links, selected, inspect,
   thought, personal, animation, playing }: GraphProps) {
   const heading = useRef<HTMLHeadingElement>(null)
   const [geometry, setGeometry] = useState({ clearance: 18, w: 1, h: 1 })
@@ -70,8 +69,17 @@ export function Graph({ children, subjects, links, selected, visible, inspect,
     {subjects.map(s => {
       const index = links.indexOf(s)
       return <button key={s.title} type="button" aria-pressed={s === selected}
+        aria-label={subjectLabel(s, links)} id={'graph-' + encodeURIComponent(s.title)}
+        aria-describedby="graph-keys"
+        onKeyDown={event => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+          const next = arrowTarget(subjects, s, event.key)
+          if (!next) return
+          event.preventDefault()
+          document.getElementById('graph-' + encodeURIComponent(next.title))?.focus()
+        }}
         className={index >= 0 ? 'linked' : ''}
-        style={{ left: s.x + '%', top: s.y + '%', color: !visible.includes(s) || selected && selected !== s ? 'var(--muted)' : undefined }}
+        style={{ left: s.x + '%', top: s.y + '%', color: selected && selected !== s ? 'var(--muted)' : undefined }}
         onClick={() => inspect(s)}>
         <span key={animation?.id} aria-hidden="true"
           className={playing && index >= 0 ? 'dot arriving' : 'dot'}

@@ -151,3 +151,7 @@
   .composer { margin-top: 14px; }
   .prototype input[type=search] { font-size: 16px; }
 }
+
+.prototype .subjects { list-style: none; margin: 0; padding: 0; }
+.tools small { text-align: center; padding: 0 8px; }
+.map button:focus-visible b { outline: 2px solid var(--ink); outline-offset: 2px; }

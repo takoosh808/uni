@@ -1,5 +1,5 @@
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { duration, match, nextAnimation, examples, sample, search, type Subject } from '../model/sample'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { duration, match, nextAnimation, examples, sample, navigation, subjectLabel, type Subject } from '../model/sample'
 
 import { Graph } from './Graph'
 
@@ -13,7 +13,9 @@ export function Field({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState('')
   const [thought, setThought] = useState(sample)
   const [manual, setManual] = useState<Subject[]>([])
-  const [selected, setSelected] = useState<Subject>()
+  const [selection, setSelection] = useState<{ subject: Subject, origin: 'graph' | 'list' }>()
+  const selected = selection?.subject
+  const returnFocus = useRef<string | undefined>(undefined)
   const [query, setQuery] = useState('')
   const [enabled, setEnabled] = useState(true)
   const [personal, setPersonal] = useState(false)
@@ -23,8 +25,7 @@ export function Field({ children }: { children: ReactNode }) {
   const motion = enabled && !reduce
   const [example, setExample] = useState(examples[0])
   const { subjects } = example
-  const visible = search(query, subjects)
-  const links = subjects.filter(s => match(thought, s).length || manual.includes(s))
+  const { ordered, links } = navigation(subjects, thought, manual, query)
   const playing = motion && animation !== undefined
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export function Field({ children }: { children: ReactNode }) {
     setExample(source)
     setQuery('')
     setDraft('')
-    setSelected(undefined)
+    setSelection(undefined)
     setManual([])
     setPersonal(local)
     setThought(text)
@@ -60,22 +61,39 @@ export function Field({ children }: { children: ReactNode }) {
     }
   }
 
-  function inspect(subject: Subject) {
-    setSelected(subject)
-    focusDetails()
-    setQuery('')
+  useLayoutEffect(() => {
+    if (selection) document.getElementById('details')?.focus()
+    else if (returnFocus.current) {
+      document.getElementById(returnFocus.current)?.focus()
+      returnFocus.current = undefined
+    }
+  }, [selection])
+
+  function back() {
+    if (!selection) return
+    returnFocus.current = selection.origin + '-' + encodeURIComponent(selection.subject.title)
+    setSelection(undefined)
+  }
+
+  function inspect(subject: Subject, origin: 'graph' | 'list') {
+    setSelection({ subject, origin })
     if (links.includes(subject)) play('explore', false)
     else setAnimation(undefined)
   }
 
   function link(subject: Subject) {
     setManual([...manual, subject])
-    setSelected(undefined)
+    back()
     setSeen(true)
-    play(seen ? 'later' : 'first')
+    play(seen ? 'later' : 'first', false)
   }
 
-  return <main className="prototype" data-motion={motion}>
+  return <main onKeyDown={event => {
+    if (event.key === 'Escape' && selection) {
+      event.preventDefault()
+      back()
+    }
+  }} className="prototype" data-motion={motion}>
     <header>
       <strong>uni</strong><span>Public field</span>
       <small>Synthetic sample</small>
@@ -99,7 +117,7 @@ export function Field({ children }: { children: ReactNode }) {
       <p>Local preview · Switching examples replaces your thought. Nothing is saved or published.</p>
     </form>
     <div className="workspace">
-      <Graph subjects={subjects} links={links} selected={selected} visible={visible} inspect={inspect}
+      <Graph subjects={ordered} links={links} selected={selected} inspect={s => inspect(s, 'graph')}
         thought={thought} personal={personal} animation={animation} playing={playing}>{children}</Graph>
       <aside>
         <div className="tools">
@@ -107,17 +125,14 @@ export function Field({ children }: { children: ReactNode }) {
             if (playing) setAnimation(undefined)
             else play(seen ? 'later' : 'first')
           }} disabled={(!links.length || !motion)}>{playing ? 'Skip' : 'Replay'}</button>
+          <small id="graph-keys">Arrow keys move between subjects</small>
           <label><input aria-label="Motion" type="checkbox" checked={motion} disabled={reduce}
             onChange={event => setEnabled(event.target.checked)} />{reduce ? 'Reduced motion' : 'Motion'}</label>
         </div>
         <input type="search" placeholder="Search this example" aria-label="Search sample thoughts"
-          value={query} onChange={event => { setQuery(event.target.value); setSelected(undefined) }} />
-        {query.trim() ? <>
-          <h2>Search results</h2>
-          {!visible.length && <p role="status">No matches in this example. Try another subject or example.</p>}
-          {visible.map(s => <button className="row" key={s.title} onClick={() => inspect(s)}>{s.title} ↗</button>)}
-        </> : selected ? <>
-          <button onClick={() => setSelected(undefined)}>← All subjects</button>
+          value={query} onChange={event => { setQuery(event.target.value); setSelection(undefined) }} />
+        {selected ? <>
+          <button onClick={back}>← Back to {query.trim() ? 'results' : 'all subjects'}</button>
           <p>{selected.domain} uni</p>
           <h2 id="details" tabIndex={-1}>{selected.title}</h2>
           <blockquote>{selected.thought}</blockquote>
@@ -127,17 +142,23 @@ export function Field({ children }: { children: ReactNode }) {
             : links.includes(selected) ? <p>Your preview and this subject share keywords from the sample index: {match(thought, selected).join(', ')}.</p>
             : <><p>No shared sample keywords.</p><button onClick={() => link(selected)}>+ Link this subject</button></>}
         </> : <>
-          {!links.length && <div role="status">
+          {!query.trim() && !links.length && <div role="status">
             <h2 id="details" tabIndex={-1}>This thought is waiting to bloom.</h2>
             <p>In uni, the search would continue as the field grows. Community help and alerts would follow your visibility settings. Both are offline here.</p>
             <button onClick={() => { setDraft(thought); document.getElementById('draft')?.focus() }}>Expand thought ↗</button>
           </div>}
-          <h2>{links.length ? 'Connections' : 'Explore subjects'}</h2>
-          <p>{links.length ? 'Select a subject to see the match.' : 'Choose a subject to link it manually.'}</p>
-          {[...links, ...subjects.filter(s => !links.includes(s))].map(s =>
-            <button key={s.title} className="row" onClick={() => inspect(s)}>
-              {links.includes(s) ? '●' : '○'} {s.title}<small>{s.domain}</small>
-            </button>)}
+          <h2>{query.trim() ? 'Search results' : links.length ? 'Connections' : 'Explore subjects'}</h2>
+          {ordered.length ? <>
+            <p>● Connected · ○ Not connected. Select a subject for details.</p>
+            <ul className="subjects">
+              {ordered.map(s => <li key={s.title}>
+                <button id={'list-' + encodeURIComponent(s.title)} className="row"
+                  aria-label={subjectLabel(s, links)} onClick={() => inspect(s, 'list')}>
+                  {links.includes(s) ? '●' : '○'} {s.title}<small>{s.domain}</small>
+                </button>
+              </li>)}
+            </ul>
+          </> : <p role="status">No matches in this example. Try another subject or example.</p>}
         </>}
       </aside>
     </div>
