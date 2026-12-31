@@ -1,3 +1,5 @@
+import { neighbors } from '../apps/web/src/features/field/model/branches.ts'
+import { activation } from '../apps/web/src/features/field/model/activation.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { arrowTarget, navigation, subjectLabel, duration, examples, match, nextAnimation, sample, search, subjects } from '../apps/web/src/features/field/model/sample.ts'
@@ -113,4 +115,36 @@ test('graph arrows wrap in visible order and leave other keys alone', () => {
   assert.equal(arrowTarget([first], first, 'ArrowDown'), first)
   assert.equal(arrowTarget([], first, 'ArrowDown'), undefined)
   assert.equal(arrowTarget(visible, first, 'Tab'), undefined)
+})
+
+test('graph pointer selection stays in place and keyboard selection opens details', () => {
+  const current = { subject: subjects[0], time: 1 }
+  assert.equal(activation(1, false, current).action, 'inspect')
+  assert.equal(activation(0, false, current).action, 'details')
+})
+
+test('a second tap centers only the same subject within the double tap interval', () => {
+  const first = activation(1, true, { subject: subjects[0], time: 0 })
+  assert.equal(first.action, 'inspect')
+  const second = { subject: subjects[0], time: 200 }
+  assert.deepEqual(activation(1, true, second, first.tap), { action: 'center', tap: undefined })
+  assert.equal(activation(1, true, { ...second, subject: subjects[1] }, first.tap).action, 'inspect')
+  assert.equal(activation(1, true, { ...second, time: 500 }, first.tap).action, 'inspect')
+})
+
+test('each AI and work subject has five or six children with a path back', () => {
+  const titles = new Set(subjects.map(root => root.title))
+  const children = subjects.flatMap(root => {
+    const branch = neighbors(root, subjects)
+    assert.ok([5, 6].includes(branch.length))
+    assert.equal(new Set(branch.map(child => [child.x, child.y].join())).size, branch.length)
+    for (const child of branch) {
+      assert.ok(child.thought && child.author && !titles.has(child.title))
+      titles.add(child.title)
+      assert.deepEqual(neighbors(child, subjects), [root])
+      assert.ok(search(child.title, branch).includes(child))
+    }
+    return branch
+  })
+  assert.equal(children.length, 32)
 })

@@ -88,6 +88,7 @@
   background: white;
 }
 .map .linked .dot { background: currentColor; }
+.map button .dot { pointer-events: none; }
 .map button[aria-pressed=true] .dot { outline: 1px solid; outline-offset: 4px; }
 .map b {
   position: absolute;
@@ -155,3 +156,14 @@
 .prototype .subjects { list-style: none; margin: 0; padding: 0; }
 .tools small { text-align: center; padding: 0 8px; }
 .map button:focus-visible b { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.prototype[data-motion=true]) { view-transition-name: none; }
+  ::view-transition-group(*) { animation-duration: 450ms; animation-timing-function: ease-in-out; }
+  ::view-transition-new(*):only-child { animation: reveal-node 450ms ease-out; }
+  ::view-transition-old(*):only-child { animation: reveal-node 300ms ease-in reverse; }
+}
+@keyframes reveal-node {
+  from { opacity: 0; transform: scale(.6); }
+  to { opacity: 1; transform: scale(1); }
+}

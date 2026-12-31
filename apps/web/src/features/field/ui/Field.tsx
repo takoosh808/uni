@@ -1,4 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { neighbors } from '../model/branches'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { duration, match, nextAnimation, examples, sample, navigation, subjectLabel, type Subject } from '../model/sample'
 
 import { Graph } from './Graph'
@@ -13,7 +15,7 @@ export function Field({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState('')
   const [thought, setThought] = useState(sample)
   const [manual, setManual] = useState<Subject[]>([])
-  const [selection, setSelection] = useState<{ subject: Subject, origin: 'graph' | 'list' }>()
+  const [selection, setSelection] = useState<{ subject: Subject, origin: 'graph' | 'list', focus: boolean }>()
   const selected = selection?.subject
   const returnFocus = useRef<string | undefined>(undefined)
   const [query, setQuery] = useState('')
@@ -24,8 +26,9 @@ export function Field({ children }: { children: ReactNode }) {
   const reduce = useSyncExternalStore(subscribe, () => reduced.matches)
   const motion = enabled && !reduce
   const [example, setExample] = useState(examples[0])
-  const { subjects } = example
-  const { ordered, links } = navigation(subjects, thought, manual, query)
+  const [center, setCenter] = useState<Subject>()
+  const subjects = useMemo(() => center ? neighbors(center, example.subjects) : example.subjects, [center, example])
+  const { ordered, links } = navigation(subjects, thought, center ? subjects : manual, query)
   const playing = motion && animation !== undefined
 
   useEffect(() => {
@@ -40,11 +43,36 @@ export function Field({ children }: { children: ReactNode }) {
     setAnimation(previous => nextAnimation(previous, ms))
   }
 
+  function transition(change: () => void) {
+    if (motion && document.startViewTransition) {
+      document.startViewTransition(() => flushSync(change))
+    } else change()
+  }
+
+  function recenter(subject: Subject) {
+    transition(() => {
+      setCenter(subject)
+      setSelection(undefined)
+      setQuery('')
+      play('explore', false)
+    })
+  }
+
+  useLayoutEffect(() => {
+    if (!center) return
+    const heading = document.querySelector<HTMLElement>('.map h1')
+    if (!heading) return
+    heading.focus({ preventScroll: true })
+    const { top, bottom } = heading.getBoundingClientRect()
+    if (top < 0 || bottom > window.innerHeight) heading.scrollIntoView({ block: 'center' })
+  }, [center])
+
   function focusDetails() {
     requestAnimationFrame(() => document.getElementById('details')?.focus())
   }
 
-  function show(text: string, local: boolean, source = example) {
+  function show(text: string, local: boolean, source = example, scroll = true) {
+    setCenter(undefined)
     setExample(source)
     setQuery('')
     setDraft('')
@@ -54,7 +82,7 @@ export function Field({ children }: { children: ReactNode }) {
     setThought(text)
     const connected = source.subjects.some(s => match(text, s).length)
     if (connected && local) setSeen(true)
-    if (connected) play(local ? seen ? 'later' : 'first' : 'explore')
+    if (connected) play(local ? seen ? 'later' : 'first' : 'explore', scroll)
     else {
       setAnimation(undefined)
       focusDetails()
@@ -62,7 +90,7 @@ export function Field({ children }: { children: ReactNode }) {
   }
 
   useLayoutEffect(() => {
-    if (selection) document.getElementById('details')?.focus()
+    if (selection?.focus) document.getElementById('details')?.focus()
     else if (returnFocus.current) {
       document.getElementById(returnFocus.current)?.focus()
       returnFocus.current = undefined
@@ -75,8 +103,8 @@ export function Field({ children }: { children: ReactNode }) {
     setSelection(undefined)
   }
 
-  function inspect(subject: Subject, origin: 'graph' | 'list') {
-    setSelection({ subject, origin })
+  function inspect(subject: Subject, origin: 'graph' | 'list', focus = true) {
+    setSelection({ subject, origin, focus })
     if (links.includes(subject)) play('explore', false)
     else setAnimation(undefined)
   }
@@ -97,7 +125,7 @@ export function Field({ children }: { children: ReactNode }) {
     <header>
       <strong>uni</strong><span>Public field</span>
       <small>Synthetic sample</small>
-      <button type="button" onClick={() => show(sample, false, examples[0])}>Reset</button>
+      <button type="button" onClick={() => transition(() => show(sample, false, examples[0], false))}>Reset</button>
     </header>
     <form className="composer" onSubmit={event => {
       event.preventDefault()
@@ -117,15 +145,15 @@ export function Field({ children }: { children: ReactNode }) {
       <p>Local preview · Switching examples replaces your thought. Nothing is saved or published.</p>
     </form>
     <div className="workspace">
-      <Graph subjects={ordered} links={links} selected={selected} inspect={s => inspect(s, 'graph')}
-        thought={thought} personal={personal} animation={animation} playing={playing}>{children}</Graph>
+      <Graph subjects={ordered} links={links} selected={selected} inspect={(s, keyboard) => inspect(s, 'graph', keyboard)}
+        recenter={recenter} centerSubject={center} thought={center?.thought ?? thought} personal={personal} animation={animation} playing={playing}>{children}</Graph>
       <aside>
         <div className="tools">
           <button type="button" onClick={() => {
             if (playing) setAnimation(undefined)
             else play(seen ? 'later' : 'first')
           }} disabled={(!links.length || !motion)}>{playing ? 'Skip' : 'Replay'}</button>
-          <small id="graph-keys">Arrow keys move between subjects</small>
+          <small id="graph-keys">Use arrow keys to move. Double-click, tap twice or press Shift+Enter to center a subject.</small>
           <label><input aria-label="Motion" type="checkbox" checked={motion} disabled={reduce}
             onChange={event => setEnabled(event.target.checked)} />{reduce ? 'Reduced motion' : 'Motion'}</label>
         </div>
@@ -135,10 +163,11 @@ export function Field({ children }: { children: ReactNode }) {
           <button onClick={back}>← Back to {query.trim() ? 'results' : 'all subjects'}</button>
           <p>{selected.domain} uni</p>
           <h2 id="details" tabIndex={-1}>{selected.title}</h2>
+          <button type="button" onClick={() => recenter(selected)}>Center</button>
           <blockquote>{selected.thought}</blockquote>
           <p>{selected.author} · Synthetic thought</p>
           <h3>Why this connection?</h3>
-          {manual.includes(selected) ? <p>You linked this subject manually.</p>
+          {center ? <p>This subject has a direct link to {center.title}.</p> : manual.includes(selected) ? <p>You linked this subject manually.</p>
             : links.includes(selected) ? <p>Your preview and this subject share keywords from the sample index: {match(thought, selected).join(', ')}.</p>
             : <><p>No shared sample keywords.</p><button onClick={() => link(selected)}>+ Link this subject</button></>}
         </> : <>
