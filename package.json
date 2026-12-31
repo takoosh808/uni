@@ -9,7 +9,7 @@
     "lint": "eslint . --max-warnings 0",
     "boundaries": "node tooling/check-imports.mjs",
     "test": "node --test tooling/*.test.mjs",
-    "check": "pnpm build && pnpm lint && pnpm boundaries && pnpm test && node tooling/check-docs.mjs"
+    "check": "pnpm build && pnpm lint && pnpm boundaries && pnpm test"
   },
   "devDependencies": {
     "eslint": "9.39.5",

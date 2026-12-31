@@ -1,3 +1,15 @@
 node_modules/
 dist/
 .pnpm-store/
+
+/.agents/
+/.codex/
+/AGENTS.md
+/docs/
+/handoff.md
+/research/
+/tooling/check-docs.mjs
+/tooling/benchmark-evidence.test.mjs
+/uni-*-prompt.md
+/uni-*.png
+/uni-research.md

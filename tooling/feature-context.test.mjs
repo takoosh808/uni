@@ -1,10 +1,34 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { checkContext, requiresContext } from './feature-context.mjs'
 
-const sample = readFileSync(new URL('../research/benchmarks/storage/context.md', import.meta.url), 'utf8')
-const check = body => checkContext(Buffer.from(body), 'context.md', 328)
+const sample = `Purpose: Example
+Requirements: Q1, Q328
+Interfaces: Example input
+Status: Draft
+Verification: Run tests
+Constraints: Local only
+`
+const lastId = 328
+const check = body => checkContext(Buffer.from(body), 'context.md', lastId)
+
+test('validate every feature context', () => {
+  function inspect(dir) {
+    const entries = readdirSync(new URL('../' + dir, import.meta.url), { withFileTypes: true })
+    if (requiresContext(dir)) {
+      const file = dir + 'context.md'
+      assert(entries.some(entry => entry.isFile() && entry.name === 'context.md'), 'Missing ' + file)
+      checkContext(readFileSync(new URL('../' + file, import.meta.url)), file, lastId)
+    }
+    for (const entry of entries) {
+      if (entry.isDirectory() && !['.git', '.agents', '.codex', 'docs', 'research', 'node_modules', 'dist', 'build', '.next'].includes(entry.name)) {
+        inspect(dir + entry.name + '/')
+      }
+    }
+  }
+  inspect('')
+})
 
 test('check each feature and benchmark root once', () => {
   for (const dir of ['apps/web/src/features/field/', 'features/field/', 'research/benchmarks/web/']) {
